@@ -16,15 +16,15 @@ window.HotelState = (function () {
     ];
 
     const SKILLS_DEF = [
-        { id: 'sk_bell_rad', name: 'Campana de Bronce Radioactiva', cost: 100, desc: '+67% a las ganancias por clic.' },
-        { id: 'sk_raccoon_clerk', name: 'Protocolo Recepción Mapache', cost: 400, desc: 'Skins el mapache toca la campana 1 vez/segundo.' },
-        { id: 'sk_clover67', name: 'Trébol Mutante de 67 Hojas', cost: 1200, desc: 'Duplica tu Suerte (2.0x) y probabilidad de Crítico.' },
-        { id: 'sk_schrodinger', name: 'Plomería Cuántica de Schrödinger', cost: 5000, desc: '+67% a los ingresos pasivos de todas las habitaciones.' },
-        { id: 'sk_buffet67', name: 'Buffet con 67 Especias', cost: 25000, desc: 'Suite Fantasma y Cueva Mapache producen x6.7.' },
-        { id: 'sk_slot_magnet', name: 'Imán de Tragamonedas', cost: 100000, desc: '+30% de suerte en el Casino 67.' },
-        { id: 'sk_frenzy_plus', name: 'Frenesí Extendido', cost: 500000, desc: 'El Frenesí dura 12s y multiplica x100.' },
-        { id: 'sk_cosmic_tip', name: 'Propinas Cósmicas', cost: 2500000, desc: '6.7% por clic de cobrar 10 segundos de GPS.' },
-        { id: 'sk_vortex67', name: 'Vórtice Supremo 67', cost: 67000000, desc: 'Multiplica TODA la producción del hotel por x6.7.' }
+        { id: 'sk_bell_rad', category: 'click', name: 'Campana de Bronce Radioactiva', cost: 100, desc: '+67% a las ganancias por clic.' },
+        { id: 'sk_raccoon_clerk', category: 'click', name: 'Protocolo Recepción Mapache', cost: 400, desc: 'Skins el mapache toca la campana 1 vez/segundo.' },
+        { id: 'sk_clover67', category: 'luck', name: 'Trébol Mutante de 67 Hojas', cost: 1200, desc: 'Duplica tu Suerte (2.0x) y probabilidad de Crítico.' },
+        { id: 'sk_schrodinger', category: 'passive', name: 'Plomería Cuántica de Schrödinger', cost: 5000, desc: '+67% a los ingresos pasivos de todas las habitaciones.' },
+        { id: 'sk_buffet67', category: 'passive', name: 'Buffet con 67 Especias', cost: 25000, desc: 'Suite Fantasma y Cueva Mapache producen x6.7.' },
+        { id: 'sk_slot_magnet', category: 'luck', name: 'Imán de Tragamonedas', cost: 100000, desc: '+30% de suerte en el Casino 67.' },
+        { id: 'sk_frenzy_plus', category: 'click', name: 'Frenesí Extendido', cost: 500000, desc: 'El Frenesí dura 12s y multiplica x100.' },
+        { id: 'sk_cosmic_tip', category: 'luck', name: 'Propinas Cósmicas', cost: 2500000, desc: '6.7% por clic de cobrar 10 segundos de GPS.' },
+        { id: 'sk_vortex67', category: 'passive', name: 'Vórtice Supremo 67', cost: 67000000, desc: 'Multiplica TODA la producción del hotel por x6.7.' }
     ];
 
     const VIPS_DEF = [

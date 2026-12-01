@@ -1,19 +1,87 @@
-// Minijuegos Interactivos de Hotel 67 (Tragamonedas, Mapaches, Tuberías, Ruleta)
+// Minijuegos Interactivos de Hotel 67 (Tragamonedas, Mapaches, Tuberías, Ruleta Canvas)
 window.HotelMinigames = (function () {
     let slotSpinning = false;
     let wheelSpinning = false;
-    let wheelRotation = 0;
+    let wheelAngle = 0;
 
     let raccoonActive = false;
     let raccoonScore = 0;
+    let raccoonTimeLeft = 10;
     let raccoonMoveTimer = null;
-    let raccoonEndTimer = null;
+    let raccoonCountdownTimer = null;
 
     let pipeNeedle = 0;
     let pipeDir = 1;
     let pipeCooldownUntil = 0;
 
+    const WHEEL_SECTORS = [
+        { label: '🌟 x67', color: '#ffe600', text: '#16002b', type: 'jackpot' },
+        { label: '🦝 Nada', color: '#240046', text: '#c3b5d9', type: 'miss' },
+        { label: '💰 Bono', color: '#39ff14', text: '#081c08', type: 'bonus' },
+        { label: '🔥 Frenesí', color: '#ff006e', text: '#ffffff', type: 'frenzy' },
+        { label: '💎 Bono+', color: '#00f5ff', text: '#090114', type: 'bonus' },
+        { label: '🦝 Nada', color: '#3c096c', text: '#c3b5d9', type: 'miss' },
+        { label: '🔥 Frenesí', color: '#ff7b00', text: '#16002b', type: 'frenzy' },
+        { label: '💰 Bono', color: '#9d4edd', text: '#ffffff', type: 'bonus' }
+    ];
+
+    function drawWheel(angle) {
+        const canvas = document.getElementById('wheel-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(cx, cy) - 6;
+        const slice = (Math.PI * 2) / WHEEL_SECTORS.length;
+
+        ctx.clearRect(0, 0, w, h);
+
+        WHEEL_SECTORS.forEach((sec, i) => {
+            const start = angle + i * slice;
+            const end = start + slice;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, start, end);
+            ctx.closePath();
+            ctx.fillStyle = sec.color;
+            ctx.fill();
+            ctx.strokeStyle = '#090114';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(start + slice / 2);
+            ctx.fillStyle = sec.text;
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(sec.label, r - 10, 0);
+            ctx.restore();
+        });
+
+        // Centro metálico
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+        ctx.fillStyle = '#090114';
+        ctx.fill();
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffe600';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('67', cx, cy + 0.5);
+    }
+
     function init(onWinToast) {
+        drawWheel(wheelAngle);
+
         const spinBtn = document.getElementById('spin-slots-btn');
         if (spinBtn) {
             spinBtn.addEventListener('click', () => spinSlots(onWinToast));
@@ -35,7 +103,9 @@ window.HotelMinigames = (function () {
                 if (!raccoonActive) return;
                 window.AudioSys.playCoin();
                 raccoonScore++;
-                document.getElementById('raccoon-score').textContent = `Atrapados: ${raccoonScore} mapaches`;
+                racTarget.classList.add('hit');
+                setTimeout(() => racTarget.classList.remove('hit'), 110);
+                document.getElementById('raccoon-score').textContent = `Atrapados: ${raccoonScore} mapaches (${raccoonTimeLeft}s)`;
                 moveRaccoon();
             });
         }
@@ -67,6 +137,10 @@ window.HotelMinigames = (function () {
         const r1 = document.getElementById('reel-1');
         const r2 = document.getElementById('reel-2');
         const r3 = document.getElementById('reel-3');
+        [r1, r2, r3].forEach(r => {
+            r.classList.remove('win');
+            r.classList.add('spinning');
+        });
         feedback.textContent = 'Girando carretes cuánticos...';
 
         let ticks = 0;
@@ -78,6 +152,7 @@ window.HotelMinigames = (function () {
             ticks++;
             if (ticks >= 12) {
                 clearInterval(spinInt);
+                [r1, r2, r3].forEach(r => r.classList.remove('spinning'));
                 slotSpinning = false;
                 resolveSlots(bet, r1, r2, r3, feedback, onWinToast);
             }
@@ -111,6 +186,7 @@ window.HotelMinigames = (function () {
             const prize = bet * 67;
             window.HotelState.addCoins(prize);
             state.minigameWins++;
+            [r1, r2, r3].forEach(r => r.classList.add('win'));
             window.AudioSys.playWin();
             feedback.textContent = `🎉 ¡JACKPOT 6-7-6! +${window.HotelState.formatNumber(prize)} $`;
             onWinToast(`🎰 ¡Jackpot 6-7-6! Ganaste ${window.HotelState.formatNumber(prize)} $`);
@@ -118,6 +194,7 @@ window.HotelMinigames = (function () {
             const prize = bet * 20;
             window.HotelState.addCoins(prize);
             state.minigameWins++;
+            [r1, r2, r3].forEach(r => r.classList.add('win'));
             window.AudioSys.playWin();
             feedback.textContent = `✨ ¡Triple ${a}! +${window.HotelState.formatNumber(prize)} $`;
         } else if (a === '6' || b === '7' || c === '6') {
@@ -143,7 +220,7 @@ window.HotelMinigames = (function () {
     function startRaccoonHunt(onWinToast) {
         if (raccoonActive) return;
         clearInterval(raccoonMoveTimer);
-        clearTimeout(raccoonEndTimer);
+        clearInterval(raccoonCountdownTimer);
 
         const target = document.getElementById('raccoon-target');
         const msg = document.getElementById('raccoon-msg');
@@ -152,16 +229,23 @@ window.HotelMinigames = (function () {
 
         raccoonActive = true;
         raccoonScore = 0;
+        raccoonTimeLeft = 10;
         btn.disabled = true;
         msg.classList.add('hidden');
         target.classList.remove('hidden');
-        scoreEl.textContent = 'Atrapados: 0 mapaches (10s)';
+        scoreEl.textContent = `Atrapados: 0 mapaches (10s)`;
         moveRaccoon();
 
         raccoonMoveTimer = setInterval(moveRaccoon, 750);
-        raccoonEndTimer = setTimeout(() => {
-            raccoonActive = false;
+        raccoonCountdownTimer = setInterval(() => {
+            raccoonTimeLeft--;
+            if (raccoonTimeLeft > 0) {
+                scoreEl.textContent = `Atrapados: ${raccoonScore} mapaches (${raccoonTimeLeft}s)`;
+                return;
+            }
+            clearInterval(raccoonCountdownTimer);
             clearInterval(raccoonMoveTimer);
+            raccoonActive = false;
             target.classList.add('hidden');
             msg.classList.remove('hidden');
             btn.disabled = false;
@@ -173,8 +257,9 @@ window.HotelMinigames = (function () {
                 window.AudioSys.playWin();
                 onWinToast(`🦝 Cacería terminada: +${window.HotelState.formatNumber(reward)} $`);
             }
+            scoreEl.textContent = `Final: ${raccoonScore} mapaches`;
             msg.textContent = `Atrapaste ${raccoonScore} mapaches. Premio: +${window.HotelState.formatNumber(reward)} $`;
-        }, 10000);
+        }, 1000);
     }
 
     function updatePipeNeedle(dt) {
@@ -188,6 +273,7 @@ window.HotelMinigames = (function () {
     function calibratePipes(onWinToast) {
         const now = Date.now();
         const resEl = document.getElementById('pipe-result');
+        const track = document.querySelector('.pipe-track');
         if (now < pipeCooldownUntil) {
             resEl.textContent = 'Esperando presión de válvulas...';
             return;
@@ -199,10 +285,18 @@ window.HotelMinigames = (function () {
             window.HotelState.addCoins(reward);
             window.HotelState.getState().minigameWins++;
             window.AudioSys.playWin();
+            if (track) {
+                track.classList.add('hit');
+                setTimeout(() => track.classList.remove('hit'), 450);
+            }
             resEl.textContent = `🎯 ¡Presión perfecta! +${window.HotelState.formatNumber(reward)} $`;
             onWinToast(`🔧 Tuberías calibradas: +${window.HotelState.formatNumber(reward)} $`);
         } else {
             window.AudioSys.playError();
+            if (track) {
+                track.classList.add('miss');
+                setTimeout(() => track.classList.remove('miss'), 450);
+            }
             resEl.textContent = '💨 Fuga de ectoplasma. Apunta a la zona verde (67%).';
         }
     }
@@ -218,39 +312,61 @@ window.HotelMinigames = (function () {
         }
 
         wheelSpinning = true;
-        const icon = document.getElementById('wheel-display');
-        wheelRotation += 720 + Math.floor(Math.random() * 360);
-        if (icon) icon.style.transform = `rotate(${wheelRotation}deg)`;
-        window.AudioSys.playSpin();
         resEl.textContent = 'Girando la rueda interdimensional...';
+        window.AudioSys.playSpin();
 
-        setTimeout(() => {
-            wheelSpinning = false;
-            const luck = window.HotelState.getLuckFactor();
-            const roll = Math.random();
-            if (roll < 0.14 * luck) {
-                const prize = Math.max(5000, window.HotelState.getTotalGPS() * 67);
-                window.HotelState.addCoins(prize);
-                window.HotelState.getState().minigameWins++;
-                window.AudioSys.playCrit();
-                resEl.textContent = `🌟 ¡PREMIO MAYOR 67! +${window.HotelState.formatNumber(prize)} $`;
-                onWinToast(`🎡 ¡Ruleta 67! +${window.HotelState.formatNumber(prize)} $`);
-            } else if (roll < 0.45 * luck) {
-                const prize = Math.max(1200, window.HotelState.getTotalGPS() * 20);
-                window.HotelState.addCoins(prize);
-                window.AudioSys.playWin();
-                resEl.textContent = `💰 ¡Bono de Gerencia! +${window.HotelState.formatNumber(prize)} $`;
-            } else if (roll < 0.72) {
-                window.HotelState.runtime.isFrenzy = true;
-                window.HotelState.runtime.frenzyEndTs = Date.now() + 6700;
-                window.AudioSys.playCrit();
-                resEl.textContent = '🔥 ¡Activaste FRENESÍ x67 gratis por 6.7s!';
-                onWinToast('🔥 ¡La Ruleta activó el modo FRENESÍ x67!');
+        const startAngle = wheelAngle;
+        const extraSpins = Math.PI * 2 * (4 + Math.random() * 2.5);
+        const targetAngle = startAngle + extraSpins;
+        const duration = 1200;
+        const startTs = performance.now();
+
+        function animate(now) {
+            const t = Math.min(1, (now - startTs) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            wheelAngle = startAngle + (targetAngle - startAngle) * eased;
+            drawWheel(wheelAngle);
+
+            if (t < 1) {
+                requestAnimationFrame(animate);
             } else {
-                window.AudioSys.playError();
-                resEl.textContent = '🦝 Un mapache se llevó tu ficha. ¡Intenta otra vez!';
+                wheelSpinning = false;
+                resolveWheelOutcome(resEl, onWinToast);
             }
-        }, 650);
+        }
+        requestAnimationFrame(animate);
+    }
+
+    function resolveWheelOutcome(resEl, onWinToast) {
+        // El puntero está arriba (-PI/2)
+        const slice = (Math.PI * 2) / WHEEL_SECTORS.length;
+        const pointerAngle = -Math.PI / 2;
+        const normalized = ((pointerAngle - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const sectorIdx = Math.floor(normalized / slice) % WHEEL_SECTORS.length;
+        const sector = WHEEL_SECTORS[sectorIdx];
+
+        if (sector.type === 'jackpot') {
+            const prize = Math.max(5000, window.HotelState.getTotalGPS() * 67);
+            window.HotelState.addCoins(prize);
+            window.HotelState.getState().minigameWins++;
+            window.AudioSys.playCrit();
+            resEl.textContent = `🌟 ¡PREMIO MAYOR 67! +${window.HotelState.formatNumber(prize)} $`;
+            onWinToast(`🎡 ¡Ruleta 67! +${window.HotelState.formatNumber(prize)} $`);
+        } else if (sector.type === 'bonus') {
+            const prize = Math.max(1200, window.HotelState.getTotalGPS() * 20);
+            window.HotelState.addCoins(prize);
+            window.AudioSys.playWin();
+            resEl.textContent = `💰 ¡Bono de Gerencia! +${window.HotelState.formatNumber(prize)} $`;
+        } else if (sector.type === 'frenzy') {
+            window.HotelState.runtime.isFrenzy = true;
+            window.HotelState.runtime.frenzyEndTs = Date.now() + 6700;
+            window.AudioSys.playCrit();
+            resEl.textContent = '🔥 ¡Activaste FRENESÍ x67 gratis por 6.7s!';
+            onWinToast('🔥 ¡La Ruleta activó el modo FRENESÍ x67!');
+        } else {
+            window.AudioSys.playError();
+            resEl.textContent = '🦝 Un mapache se llevó tu ficha. ¡Intenta otra vez!';
+        }
     }
 
     return { init, updatePipeNeedle };
