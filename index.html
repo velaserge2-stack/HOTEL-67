@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hotel 67: Caos y Corazón</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,125 +10,237 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="crt-enabled">
-    <!-- PANTALLA DE BIENVENIDA PS1 / ARCADE -->
+    <!-- PANTALLA DE TÍTULO CINEMÁTICA CRT / PS1 -->
     <div id="start-screen" class="start-overlay">
-        <div class="start-card">
-            <img class="start-banner" src="assets/banner.jpg" alt="Portada Hotel 67">
-            <div class="start-title">HOTEL 67</div>
-            <div class="start-sub">CAOS Y CORAZÓN · EDICIÓN PS1 ARCADE</div>
-            <button id="start-game-btn" class="cta-btn start-cta">▶ PRESS START · ENTRAR</button>
-            <div class="start-hint">Pulsa Espacio o haz clic para comenzar con audio retro</div>
+        <div class="start-crt-frame">
+            <div class="start-scanline-glare"></div>
+            <div class="start-card">
+                <div class="start-badge-row">
+                    <span class="ps1-chip">DISC 01</span>
+                    <span class="ps1-chip cyan">67-BIT ARCADE ENGINE</span>
+                </div>
+                <div class="start-banner-wrap">
+                    <img class="start-banner" src="assets/banner.jpg" alt="Portada Hotel 67">
+                    <div class="start-banner-vignette"></div>
+                </div>
+                <div class="start-title">HOTEL 67</div>
+                <div class="start-sub">CAOS Y CORAZÓN · EDICIÓN PS1 ARCADE</div>
+                <button id="start-game-btn" class="cta-btn start-cta">▶ PRESS START</button>
+                <div class="start-hint">Pulsa ESPACIO o haz clic para encender el vestíbulo con audio retro</div>
+            </div>
         </div>
     </div>
 
     <!-- Fuente oculta para cargar el fondo 3D del vestíbulo en el Canvas -->
     <img id="lobby-bg-source" src="assets/lobby_bg.jpg" alt="" class="hidden">
 
-    <div id="app-shell">
-        <header class="top-header">
-            <div class="brand-group">
-                <img class="brand-icon" src="assets/bell_icon.jpg" alt="Hotel 67">
-                <div class="brand-text">
-                    <h1>HOTEL 67</h1>
-                    <div class="subtitle">Caos y Corazón · PS1 Retro Arcade</div>
-                </div>
-            </div>
+    <!-- MUNDO INTERACTIVO A PANTALLA COMPLETA (100vw x 100vh) -->
+    <canvas id="lobby-canvas"></canvas>
 
-            <div class="header-controls">
-                <div class="resource-bar">
+    <!-- BANNER FLOTANTE DE FRENESÍ -->
+    <div id="frenzy-badge" class="frenzy-overlay-badge hidden">🔥 ¡FRENESÍ DE RECEPCIÓN x67!</div>
+
+    <!-- CAPA HUD FLOTANTE (pointer-events: none en contenedores) -->
+    <div id="hud-layer">
+        <!-- FILA SUPERIOR -->
+        <header class="hud-top">
+            <!-- HUD ARRIBA IZQUIERDA: Placa PS1 + Recursos -->
+            <div class="hud-brand-plaque">
+                <div class="brand-compact">
+                    <img class="brand-icon" src="assets/bell_icon.jpg" alt="Hotel 67">
+                    <div class="brand-text">
+                        <h1>HOTEL 67</h1>
+                        <div class="subtitle">CAOS Y CORAZÓN</div>
+                    </div>
+                </div>
+                <div class="resource-strip">
                     <div class="res-pill coins">
                         <span class="res-label">MONEDAS</span>
                         <span id="display-coins" class="res-val">15.0 $</span>
                     </div>
                     <div class="res-pill gps">
-                        <span class="res-label">PASIVO (GPS)</span>
+                        <span class="res-label">PASIVO</span>
                         <span id="display-gps" class="res-val">0.0 $/s</span>
                     </div>
                     <div class="res-pill tokens">
                         <span class="res-label">TOKENS 67</span>
                         <span id="display-tokens" class="res-val">0</span>
                     </div>
+                    <div class="res-pill luck">
+                        <span class="res-label">SUERTE</span>
+                        <span id="luck-indicator" class="res-val">🍀 1.0x</span>
+                    </div>
                 </div>
-                <button id="btn-music" class="util-btn">🎵 Música: ON</button>
-                <button id="btn-mute" class="util-btn">🔊 Audio</button>
-                <button id="btn-crt" class="util-btn">📺 CRT: ON</button>
-                <button id="btn-save-menu" class="util-btn">💾 Guardar</button>
+            </div>
+
+            <!-- HUD ARRIBA DERECHA: Controles tipo Consola + Alerta de Evento -->
+            <div class="hud-top-right">
+                <div class="console-controls">
+                    <button id="btn-music" class="util-btn" title="Alternar Música">🎵 ON</button>
+                    <button id="btn-mute" class="util-btn" title="Silenciar Audio">🔊 Audio</button>
+                    <button id="btn-crt" class="util-btn active" title="Filtro CRT">📺 CRT</button>
+                    <button id="btn-save-menu" class="util-btn" title="Guardar / Exportar">💾</button>
+                </div>
+                <button id="event-alert-btn" class="event-alert-btn hidden">📩 ¡Evento en Recepción!</button>
             </div>
         </header>
 
-        <nav class="main-nav">
-            <button class="nav-tab active" data-tab="tab-hotel">🏨 Vestíbulo</button>
-            <button class="nav-tab" data-tab="tab-minigames">🎰 Casino & Minijuegos</button>
-            <button class="nav-tab" data-tab="tab-skills">⚡ Habilidades</button>
-            <button class="nav-tab" data-tab="tab-vip">👑 VIPs & Logros</button>
-            <button class="nav-tab" data-tab="tab-prestige">🌌 Prestigio</button>
-        </nav>
+        <!-- FILA INFERIOR -->
+        <footer class="hud-bottom">
+            <!-- HUD ABAJO IZQUIERDA: Mascota Reactiva Skins el Mapache -->
+            <aside id="mascot-widget" class="mascot-widget" aria-live="polite">
+                <button id="mascot-toggle-btn" class="mascot-toggle-btn" title="Minimizar / Mostrar a Skins">_</button>
+                <div class="mascot-portrait" title="Skins el Mapache - Recepcionista Jefe">
+                    <svg viewBox="0 0 80 80" width="62" height="62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="skinsBg" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#2a0854"/>
+                                <stop offset="100%" stop-color="#0c011c"/>
+                            </linearGradient>
+                            <linearGradient id="tieGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#ff006e"/>
+                                <stop offset="100%" stop-color="#ff2a4b"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="80" height="80" rx="10" fill="url(#skinsBg)"/>
+                        <!-- Orejas -->
+                        <polygon points="14,30 20,10 34,22" fill="#6f6a82" stroke="#180828" stroke-width="2"/>
+                        <polygon points="18,26 22,15 30,22" fill="#d7c9ea"/>
+                        <polygon points="66,30 60,10 46,22" fill="#6f6a82" stroke="#180828" stroke-width="2"/>
+                        <polygon points="62,26 58,15 50,22" fill="#d7c9ea"/>
+                        <!-- Hombros y camisa -->
+                        <path d="M16,80 C18,62 62,62 64,80 Z" fill="#23123b" stroke="#00f5ff" stroke-width="1.5"/>
+                        <polygon points="32,63 40,71 48,63" fill="#ffffff"/>
+                        <!-- Corbata roja neón -->
+                        <polygon points="37,65 43,65 41,70 44,79 40,80 36,79 39,70" fill="url(#tieGrad)" stroke="#ffe600" stroke-width="0.9"/>
+                        <!-- Cabeza mapache -->
+                        <ellipse cx="40" cy="42" rx="24" ry="20" fill="#8b85a1" stroke="#180828" stroke-width="2"/>
+                        <!-- Mejillas claras -->
+                        <ellipse cx="26" cy="48" rx="10" ry="7" fill="#d9d2e9"/>
+                        <ellipse cx="54" cy="48" rx="10" ry="7" fill="#d9d2e9"/>
+                        <!-- Antifaz / Gafas retro -->
+                        <path d="M16,38 Q28,31 40,38 Q52,31 64,38 Q62,48 51,47 Q43,46 40,42 Q37,46 29,47 Q18,48 16,38 Z" fill="#180b29" stroke="#00f5ff" stroke-width="1.4"/>
+                        <!-- Ojos brillantes -->
+                        <circle cx="29" cy="40" r="4" fill="#ffe600"/>
+                        <circle cx="51" cy="40" r="4" fill="#ffe600"/>
+                        <circle cx="30" cy="39" r="1.7" fill="#090114"/>
+                        <circle cx="52" cy="39" r="1.7" fill="#090114"/>
+                        <circle cx="28" cy="38.2" r="1" fill="#ffffff"/>
+                        <circle cx="50" cy="38.2" r="1" fill="#ffffff"/>
+                        <!-- Hocico -->
+                        <ellipse cx="40" cy="49" rx="7.5" ry="5.5" fill="#f1ebf8"/>
+                        <polygon points="36.5,46.5 43.5,46.5 40,51" fill="#180828"/>
+                        <path d="M36,53 Q40,56 44,53" fill="none" stroke="#180828" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <span class="mascot-name-tag">SKINS</span>
+                </div>
+                <div class="mascot-bubble">
+                    <div id="mascot-speech" class="mascot-speech">¡Bienvenido al Hotel 67! Toca la campana o haz clic en el vestíbulo.</div>
+                </div>
+            </aside>
 
-        <main class="content-area">
-            <!-- TAB 1: HOTEL -->
-            <section id="tab-hotel" class="tab-panel active">
-                <div class="hotel-grid">
-                    <div class="stage-card">
-                        <div class="canvas-wrapper">
-                            <canvas id="lobby-canvas"></canvas>
-                            <div id="frenzy-badge" class="frenzy-overlay-badge hidden">🔥 ¡FRENESÍ DE RECEPCIÓN x67!</div>
-                            <button id="event-alert-btn" class="event-alert-btn hidden">📩 ¡Evento en Recepción!</button>
-                        </div>
-
-                        <div class="stage-controls">
-                            <div class="bell-row">
-                                <button id="main-bell-btn" class="bell-button" title="Tocar Campana (Espacio)">
-                                    <img src="assets/bell_icon.jpg" alt="Tocar Campana">
-                                </button>
-                                <div class="bell-meta">
-                                    <div class="bell-meta-title">🔔 Campana de Recepción</div>
-                                    <div id="bell-yield-preview" class="bell-meta-sub">+1.0 $ por campanada (Tecla Espacio)</div>
-                                    <div class="combo-bar-wrap">
-                                        <div id="combo-fill" class="combo-bar-fill"></div>
-                                        <span id="combo-label" class="combo-bar-text">COMBO: 0 / 67</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="stage-status-bar">
-                                <span>✨ Atrapa las estrellas VIP que aparecen en el lobby</span>
-                                <span id="luck-indicator">🍀 Suerte: 1.0x</span>
-                            </div>
-                        </div>
+            <!-- HUD ABAJO CENTRO: Medidor Fever 67 + Botón Campana + Game Dock -->
+            <div class="hud-center-console">
+                <!-- Medidor de Frenesí 67 estilo Arcade Turbo/Fever -->
+                <div id="fever-meter" class="fever-meter-wrap tier-0">
+                    <div class="fever-meta-row">
+                        <span class="fever-title">⚡ TURBO FRENESÍ 67</span>
+                        <span id="bell-yield-preview" class="fever-yield">+1.0 $ / clic · [ESPACIO]</span>
                     </div>
-
-                    <div class="panel-box">
-                        <div class="panel-header">
-                            <h2>HABITACIONES Y MEJORAS</h2>
-                            <div class="mult-group">
-                                <button class="mult-btn active" data-mult="1">x1</button>
-                                <button class="mult-btn" data-mult="10">x10</button>
-                                <button class="mult-btn" data-mult="67">x67</button>
-                                <button class="mult-btn" data-mult="max">MAX</button>
-                            </div>
-                        </div>
-
-                        <div class="item-card click-card">
-                            <div class="item-info">
-                                <h3>🔔 Mejorar Campana</h3>
-                                <div class="item-desc">Aumenta permanentemente tus ingresos por clic.</div>
-                                <div id="click-stats" class="item-stat">Nivel 0 | +1.0 $ / clic</div>
-                            </div>
-                            <button id="buy-click-btn" class="buy-btn">
-                                <span id="click-cost-text" class="buy-price">10.0 $</span>
-                                <span class="buy-sub">MEJORAR</span>
-                            </button>
-                        </div>
-
-                        <div id="buildings-list" class="buildings-scroll"></div>
+                    <div class="combo-bar-wrap">
+                        <div id="combo-fill" class="combo-bar-fill"></div>
+                        <span id="combo-label" class="combo-bar-text">COMBO: 0 / 67</span>
                     </div>
                 </div>
+
+                <!-- Game Dock / Hotbar inferior -->
+                <nav class="game-dock" aria-label="Menú principal del hotel">
+                    <button id="main-bell-btn" class="bell-button" title="Tocar Campana (Espacio)">
+                        <img src="assets/bell_icon.jpg" alt="Tocar Campana">
+                        <span class="bell-key-hint">SPC</span>
+                    </button>
+
+                    <div class="dock-divider"></div>
+
+                    <button class="dock-btn" data-drawer="rooms">
+                        <span class="dock-icon">🏨</span>
+                        <span class="dock-label">Habitaciones</span>
+                        <span id="badge-rooms" class="dock-badge hidden"></span>
+                    </button>
+                    <button class="dock-btn" data-drawer="minigames">
+                        <span class="dock-icon">🎰</span>
+                        <span class="dock-label">Casino</span>
+                        <span id="badge-minigames" class="dock-badge hidden"></span>
+                    </button>
+                    <button class="dock-btn" data-drawer="skills">
+                        <span class="dock-icon">⚡</span>
+                        <span class="dock-label">Habilidades</span>
+                        <span id="badge-skills" class="dock-badge hidden"></span>
+                    </button>
+                    <button class="dock-btn" data-drawer="vip">
+                        <span class="dock-icon">👑</span>
+                        <span class="dock-label">VIPs</span>
+                        <span id="badge-vip" class="dock-badge hidden"></span>
+                    </button>
+                    <button class="dock-btn" data-drawer="prestige">
+                        <span class="dock-icon">🌌</span>
+                        <span class="dock-label">Prestigio</span>
+                        <span id="badge-prestige" class="dock-badge hidden"></span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Espaciador derecho para equilibrar el dock centrado en desktop -->
+            <div class="hud-bottom-spacer" aria-hidden="true"></div>
+        </footer>
+    </div>
+
+    <!-- BACKDROP SUTIL DEL CAJÓN (permite ver el vestíbulo animado detrás y cerrar al hacer clic fuera) -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+    <!-- CAJÓN DESLIZABLE TRASLÚCIDO ESTILO MENÚ PS1/PS2 -->
+    <aside id="game-drawer" class="game-drawer" aria-hidden="true">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <span id="drawer-icon" class="drawer-icon">🏨</span>
+                <h2 id="drawer-title">HABITACIONES Y MEJORAS</h2>
+            </div>
+            <button id="drawer-close-btn" class="drawer-close-btn" title="Cerrar (Esc)">✕</button>
+        </div>
+
+        <div class="drawer-body">
+            <!-- SECCIÓN 1: HABITACIONES -->
+            <section id="section-rooms" class="drawer-section" data-section="rooms">
+                <div class="section-toolbar">
+                    <span class="toolbar-hint">Multiplicador de compra</span>
+                    <div class="mult-group">
+                        <button class="mult-btn active" data-mult="1">x1</button>
+                        <button class="mult-btn" data-mult="10">x10</button>
+                        <button class="mult-btn" data-mult="67">x67</button>
+                        <button class="mult-btn" data-mult="max">MAX</button>
+                    </div>
+                </div>
+
+                <div id="click-upgrade-card" class="item-card click-card">
+                    <div class="card-icon-badge bell-badge">🔔</div>
+                    <div class="item-info">
+                        <h3>Mejorar Campana</h3>
+                        <div class="item-desc">Aumenta permanentemente tus ingresos por cada campanada.</div>
+                        <div id="click-stats" class="item-stat">Nivel 0 | +1.0 $ / clic</div>
+                    </div>
+                    <button id="buy-click-btn" class="buy-btn">
+                        <span id="click-cost-text" class="buy-price">10.0 $</span>
+                        <span class="buy-sub">MEJORAR</span>
+                    </button>
+                </div>
+
+                <div id="buildings-list" class="buildings-scroll"></div>
             </section>
 
-            <!-- TAB 2: MINIJUEGOS -->
-            <section id="tab-minigames" class="tab-panel">
+            <!-- SECCIÓN 2: CASINO & MINIJUEGOS -->
+            <section id="section-minigames" class="drawer-section" data-section="minigames">
                 <div class="minigames-grid">
-                    <div class="mg-card casino">
+                    <div class="mg-card casino" id="mg-card-slots">
                         <h3>🎰 Tragamonedas Cósmica 67</h3>
                         <p class="mg-desc">Alinea 6-7-6 para multiplicar tu apuesta x67.</p>
                         <div class="slot-reels">
@@ -146,18 +258,7 @@
                         <div id="slots-result" class="mg-feedback"></div>
                     </div>
 
-                    <div class="mg-card raccoons">
-                        <h3>🦝 Cacería de Mapaches</h3>
-                        <p class="mg-desc">Atrapa a los mapaches traviesos durante 10 segundos para ganar bonos.</p>
-                        <div id="raccoon-arena" class="raccoon-arena">
-                            <span id="raccoon-target" class="raccoon-target hidden">🦝</span>
-                            <span id="raccoon-msg" class="mg-desc">Pulsa Iniciar para comenzar</span>
-                        </div>
-                        <button id="start-raccoon-btn" class="cta-btn">Iniciar Cacería (Gratis)</button>
-                        <div id="raccoon-score" class="mg-feedback"></div>
-                    </div>
-
-                    <div class="mg-card pipes">
+                    <div class="mg-card pipes" id="mg-card-pipes">
                         <h3>🔧 Calibrador de Tuberías</h3>
                         <p class="mg-desc">Detén la aguja en la zona verde del 67% para cobrar el bono.</p>
                         <div class="pipe-track">
@@ -168,7 +269,18 @@
                         <div id="pipe-result" class="mg-feedback"></div>
                     </div>
 
-                    <div class="mg-card wheel">
+                    <div class="mg-card raccoons" id="mg-card-raccoons">
+                        <h3>🦝 Cacería de Mapaches</h3>
+                        <p class="mg-desc">Atrapa a los mapaches traviesos durante 10 segundos para ganar bonos.</p>
+                        <div id="raccoon-arena" class="raccoon-arena">
+                            <span id="raccoon-target" class="raccoon-target hidden">🦝</span>
+                            <span id="raccoon-msg" class="mg-desc">Pulsa Iniciar para comenzar</span>
+                        </div>
+                        <button id="start-raccoon-btn" class="cta-btn">Iniciar Cacería (Gratis)</button>
+                        <div id="raccoon-score" class="mg-feedback"></div>
+                    </div>
+
+                    <div class="mg-card wheel" id="mg-card-wheel">
                         <h3>🎡 Ruleta de Don Sesenta y Siete</h3>
                         <p class="mg-desc">Gira por 500 $ para ganar premios grandes o Frenesí x67 instantáneo.</p>
                         <div class="wheel-container">
@@ -181,39 +293,29 @@
                 </div>
             </section>
 
-            <!-- TAB 3: HABILIDADES -->
-            <section id="tab-skills" class="tab-panel">
-                <div class="panel-box">
-                    <div class="panel-header">
-                        <h2>⚡ ÁRBOL DE HABILIDADES CÓSMICAS</h2>
-                    </div>
-                    <div id="skills-grid" class="cards-grid"></div>
-                </div>
+            <!-- SECCIÓN 3: HABILIDADES -->
+            <section id="section-skills" class="drawer-section" data-section="skills">
+                <div id="skills-grid" class="skills-branches"></div>
             </section>
 
-            <!-- TAB 4: VIPS Y LOGROS -->
-            <section id="tab-vip" class="tab-panel">
-                <div class="panel-box" style="margin-bottom:14px;">
-                    <div class="panel-header">
-                        <h2>👑 EXPEDIENTES DE HUÉSPEDES VIP</h2>
-                    </div>
+            <!-- SECCIÓN 4: VIPS Y LOGROS -->
+            <section id="section-vip" class="drawer-section" data-section="vip">
+                <div class="drawer-subpanel">
+                    <h3 class="subpanel-title">👑 EXPEDIENTES DE HUÉSPEDES VIP</h3>
                     <div id="vip-grid" class="cards-grid"></div>
                 </div>
-
-                <div class="panel-box">
-                    <div class="panel-header">
-                        <h2>🏆 LOGROS DEL HOTEL (+8% PRODUCCIÓN C/U)</h2>
-                    </div>
+                <div class="drawer-subpanel">
+                    <h3 class="subpanel-title">🏆 LOGROS DEL HOTEL (+8% PRODUCCIÓN C/U)</h3>
                     <div id="achievements-grid" class="cards-grid"></div>
                 </div>
             </section>
 
-            <!-- TAB 5: PRESTIGIO -->
-            <section id="tab-prestige" class="tab-panel">
+            <!-- SECCIÓN 5: PRESTIGIO -->
+            <section id="section-prestige" class="drawer-section" data-section="prestige">
                 <div class="prestige-box">
                     <img class="prestige-banner" src="assets/banner.jpg" alt="Portada Hotel 67">
-                    <h2 style="color:var(--neon-cyan);">🌌 VENDER EL HOTEL A ALIENÍGENAS</h2>
-                    <p class="mg-desc" style="max-width:560px;">
+                    <h3 class="prestige-heading">🌌 VENDER EL HOTEL A ALIENÍGENAS</h3>
+                    <p class="mg-desc">
                         Al superar 1 Billón (1B $) de ganancias históricas puedes vender el hotel para reiniciar tu partida conservando <strong>Tokens de Gerencia</strong> (+67% de ingresos permanentes por cada token) y todos tus logros.
                     </p>
                     <div class="prestige-stats">
@@ -237,8 +339,8 @@
                     <button id="trigger-prestige-btn" class="cta-btn" disabled>💥 Vender Hotel y Cobrar Tokens</button>
                 </div>
             </section>
-        </main>
-    </div>
+        </div>
+    </aside>
 
     <!-- MODAL EVENTOS NARRATIVOS -->
     <div id="narrative-modal" class="modal-overlay hidden">
