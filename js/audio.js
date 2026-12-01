@@ -6,6 +6,7 @@ window.AudioSys = {
     musicTimer: null,
     musicStep: 0,
     isFrenzy: false,
+    lastHoverTs: 0,
 
     init() {
         if (!this.ctx) {
@@ -110,9 +111,58 @@ window.AudioSys = {
         }
     },
 
+    playHover() {
+        if (this.muted) return;
+        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (now - this.lastHoverTs < 60) return;
+        this.lastHoverTs = now;
+        this.playTone(1520, 'sine', 0.03, 0.024);
+    },
+
+    playMenuClick() {
+        this.playTone(660, 'triangle', 0.055, 0.065);
+        setTimeout(() => this.playTone(990, 'sine', 0.075, 0.06), 38);
+    },
+
+    playMenuClose() {
+        this.playTone(520, 'triangle', 0.06, 0.055);
+        setTimeout(() => this.playTone(340, 'sine', 0.09, 0.05), 45);
+    },
+
+    playBuy() {
+        this.playTone(784, 'square', 0.04, 0.045);
+        setTimeout(() => this.playTone(1174.66, 'triangle', 0.1, 0.07), 36);
+        setTimeout(() => this.playTone(1567.98, 'sine', 0.19, 0.075), 76);
+    },
+
+    playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+            setTimeout(() => {
+                this.playTone(freq, 'triangle', 0.22, 0.075);
+                this.playTone(freq * 1.5, 'sine', 0.16, 0.028);
+            }, i * 80);
+        });
+        setTimeout(() => {
+            this.playTone(523.25, 'triangle', 0.36, 0.055);
+            this.playTone(659.25, 'triangle', 0.36, 0.055);
+            this.playTone(1046.5, 'sine', 0.42, 0.075);
+        }, 330);
+    },
+
+    playOrb() {
+        const notes = [1046.5, 1318.51, 1567.98, 2093.0];
+        notes.forEach((freq, i) => {
+            setTimeout(() => this.playTone(freq, 'sine', 0.15, 0.055), i * 42);
+        });
+    },
+
     playBell() {
-        this.playTone(932, 'sine', 0.35, 0.12);
-        setTimeout(() => this.playTone(1864, 'triangle', 0.22, 0.06), 25);
+        // Campana de hotel retro con transiente metálico y armónicos ricos
+        this.playTone(2796, 'triangle', 0.035, 0.048);
+        this.playTone(932.33, 'sine', 0.42, 0.115);
+        setTimeout(() => this.playTone(1864.66, 'triangle', 0.27, 0.058), 18);
+        setTimeout(() => this.playTone(2573.2, 'sine', 0.19, 0.032), 28);
     },
 
     playCrit() {
