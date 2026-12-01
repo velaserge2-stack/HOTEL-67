@@ -4,9 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hotel 67: Caos y Corazón</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="crt-enabled">
+    <!-- PANTALLA DE BIENVENIDA PS1 / ARCADE -->
+    <div id="start-screen" class="start-overlay">
+        <div class="start-card">
+            <img class="start-banner" src="assets/banner.jpg" alt="Portada Hotel 67">
+            <div class="start-title">HOTEL 67</div>
+            <div class="start-sub">CAOS Y CORAZÓN · EDICIÓN PS1 ARCADE</div>
+            <button id="start-game-btn" class="cta-btn start-cta">▶ PRESS START · ENTRAR</button>
+            <div class="start-hint">Pulsa Espacio o haz clic para comenzar con audio retro</div>
+        </div>
+    </div>
+
     <!-- Fuente oculta para cargar el fondo 3D del vestíbulo en el Canvas -->
     <img id="lobby-bg-source" src="assets/lobby_bg.jpg" alt="" class="hidden">
 
@@ -35,6 +49,7 @@
                         <span id="display-tokens" class="res-val">0</span>
                     </div>
                 </div>
+                <button id="btn-music" class="util-btn">🎵 Música: ON</button>
                 <button id="btn-mute" class="util-btn">🔊 Audio</button>
                 <button id="btn-crt" class="util-btn">📺 CRT: ON</button>
                 <button id="btn-save-menu" class="util-btn">💾 Guardar</button>
@@ -57,6 +72,7 @@
                         <div class="canvas-wrapper">
                             <canvas id="lobby-canvas"></canvas>
                             <div id="frenzy-badge" class="frenzy-overlay-badge hidden">🔥 ¡FRENESÍ DE RECEPCIÓN x67!</div>
+                            <button id="event-alert-btn" class="event-alert-btn hidden">📩 ¡Evento en Recepción!</button>
                         </div>
 
                         <div class="stage-controls">
@@ -120,6 +136,7 @@
                             <div id="reel-2" class="reel">7</div>
                             <div id="reel-3" class="reel">6</div>
                         </div>
+                        <div class="slot-payouts">6-7-6: <strong>x67</strong> · Triple: <strong>x20</strong> · 6/7: <strong>x2</strong></div>
                         <div class="mult-group">
                             <button class="mult-btn active slot-bet-btn" data-bet="50">50 $</button>
                             <button class="mult-btn slot-bet-btn" data-bet="250">250 $</button>
@@ -154,7 +171,10 @@
                     <div class="mg-card wheel">
                         <h3>🎡 Ruleta de Don Sesenta y Siete</h3>
                         <p class="mg-desc">Gira por 500 $ para ganar premios grandes o Frenesí x67 instantáneo.</p>
-                        <div id="wheel-display" class="wheel-icon">🎡</div>
+                        <div class="wheel-container">
+                            <div class="wheel-pointer">▼</div>
+                            <canvas id="wheel-canvas" width="210" height="210"></canvas>
+                        </div>
                         <button id="spin-wheel-btn" class="cta-btn">Girar Ruleta (500 $)</button>
                         <div id="wheel-result" class="mg-feedback"></div>
                     </div>

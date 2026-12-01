@@ -1,7 +1,9 @@
 // Controlador Principal de UI, Eventos Narrativos y Bucle de Juego
 (function () {
-    let randomEventCooldown = 45;
+    let randomEventCooldown = 40;
+    let pendingNarrativeEvent = null;
     let activeModalOpen = false;
+    let startScreenOpen = true;
     let pendingConfirmAction = null;
 
     const NARRATIVE_EVENTS = [
@@ -92,9 +94,24 @@
         document.getElementById('confirm-modal').classList.add('hidden');
     }
 
+    function queueNarrativeEvent() {
+        if (pendingNarrativeEvent || activeModalOpen) return;
+        pendingNarrativeEvent = NARRATIVE_EVENTS[Math.floor(Math.random() * NARRATIVE_EVENTS.length)];
+        const alertBtn = document.getElementById('event-alert-btn');
+        if (alertBtn) {
+            alertBtn.classList.remove('hidden');
+        }
+        window.AudioSys.playCoin();
+        showToast('📩 ¡Hay un evento esperando en recepción!');
+    }
+
     function openNarrativeEvent() {
         if (activeModalOpen) return;
-        const ev = NARRATIVE_EVENTS[Math.floor(Math.random() * NARRATIVE_EVENTS.length)];
+        const ev = pendingNarrativeEvent || NARRATIVE_EVENTS[Math.floor(Math.random() * NARRATIVE_EVENTS.length)];
+        pendingNarrativeEvent = null;
+        const alertBtn = document.getElementById('event-alert-btn');
+        if (alertBtn) alertBtn.classList.add('hidden');
+
         activeModalOpen = true;
         document.getElementById('narrative-title').textContent = ev.title;
         document.getElementById('narrative-text').textContent = ev.text;
@@ -154,33 +171,53 @@
             bList.appendChild(card);
         });
 
-        // Árbol de habilidades
+        // Árbol de habilidades agrupado por rama
         const sGrid = document.getElementById('skills-grid');
         sGrid.innerHTML = '';
-        window.HotelState.SKILLS_DEF.forEach((sk) => {
-            const card = document.createElement('div');
-            card.className = 'skill-card';
-            card.id = `sk-card-${sk.id}`;
-            card.innerHTML = `
-                <div>
-                    <h4>⚡ ${sk.name}</h4>
-                    <div class="item-desc" style="margin-top:6px;">${sk.desc}</div>
-                </div>
-                <button class="buy-btn" style="width:100%; text-align:center;" id="sk-btn-${sk.id}">
-                    <span class="buy-price" id="sk-price-${sk.id}">${window.HotelState.formatNumber(sk.cost)} $</span>
-                </button>
-            `;
-            card.querySelector(`#sk-btn-${sk.id}`).addEventListener('click', () => {
-                const st = window.HotelState.getState();
-                if (st.skillsUnlocked[sk.id]) return;
-                if (window.HotelState.spendCoins(sk.cost)) {
-                    st.skillsUnlocked[sk.id] = true;
-                    window.AudioSys.playCrit();
-                    showToast(`⚡ Habilidad desbloqueada: ${sk.name}`);
-                    refreshDynamicUI();
-                }
-            });
-            sGrid.appendChild(card);
+        sGrid.classList.remove('cards-grid');
+        sGrid.classList.add('skills-branches');
+
+        const categories = [
+            { key: 'click', title: '🔔 Rama Campana y Clic' },
+            { key: 'passive', title: '🏨 Rama Habitaciones y Pasivo' },
+            { key: 'luck', title: '🍀 Rama Suerte y Casino' }
+        ];
+
+        categories.forEach((cat) => {
+            const branch = document.createElement('div');
+            branch.className = 'skill-branch';
+            branch.innerHTML = `<div class="skill-branch-title">${cat.title}</div><div class="cards-grid"></div>`;
+            const grid = branch.querySelector('.cards-grid');
+
+            window.HotelState.SKILLS_DEF
+                .filter(sk => (sk.category || 'passive') === cat.key)
+                .forEach((sk) => {
+                    const card = document.createElement('div');
+                    card.className = 'skill-card';
+                    card.id = `sk-card-${sk.id}`;
+                    card.innerHTML = `
+                        <div>
+                            <h4>⚡ ${sk.name}</h4>
+                            <div class="item-desc" style="margin-top:6px;">${sk.desc}</div>
+                        </div>
+                        <button class="buy-btn" style="width:100%; text-align:center;" id="sk-btn-${sk.id}">
+                            <span class="buy-price" id="sk-price-${sk.id}">${window.HotelState.formatNumber(sk.cost)} $</span>
+                        </button>
+                    `;
+                    card.querySelector(`#sk-btn-${sk.id}`).addEventListener('click', () => {
+                        const st = window.HotelState.getState();
+                        if (st.skillsUnlocked[sk.id]) return;
+                        if (window.HotelState.spendCoins(sk.cost)) {
+                            st.skillsUnlocked[sk.id] = true;
+                            window.AudioSys.playCrit();
+                            showToast(`⚡ Habilidad desbloqueada: ${sk.name}`);
+                            refreshDynamicUI();
+                        }
+                    });
+                    grid.appendChild(card);
+                });
+
+            sGrid.appendChild(branch);
         });
 
         // VIPs
@@ -320,10 +357,10 @@
         if (res.isCrit) {
             window.AudioSys.playCrit();
             spawnFloatingText(x, y, `💥 ¡CRÍTICO! +${HS.formatNumber(res.value)} $`, '#ffe600');
-            window.HotelStage.pulseCenter('#ffe600');
+            window.HotelStage.pulseCenter('#ffe600', true);
         } else {
             spawnFloatingText(x, y, `+${HS.formatNumber(res.value)} $`, '#00f5ff');
-            window.HotelStage.pulseCenter('#00f5ff');
+            window.HotelStage.pulseCenter('#00f5ff', false);
         }
 
         if (st.skillsUnlocked.sk_cosmic_tip && Math.random() < 0.067) {
@@ -357,9 +394,37 @@
             triggerBellClick(x, y);
         });
 
+        // Pantalla de bienvenida
+        const startOverlay = document.getElementById('start-screen');
+        const startBtn = document.getElementById('start-game-btn');
+        function enterGame() {
+            if (!startScreenOpen) return;
+            startScreenOpen = false;
+            if (startOverlay) startOverlay.classList.add('hidden');
+            window.AudioSys.init();
+            window.AudioSys.playBell();
+            window.AudioSys.setMusicEnabled(true);
+            window.HotelStage.resize();
+        }
+        if (startBtn) startBtn.addEventListener('click', enterGame);
+
+        // Botón de evento narrativo no intrusivo
+        const eventAlertBtn = document.getElementById('event-alert-btn');
+        if (eventAlertBtn) {
+            eventAlertBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openNarrativeEvent();
+            });
+        }
+
         // Tecla Espacio
         window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && !activeModalOpen && document.activeElement.tagName !== 'TEXTAREA') {
+            if (startScreenOpen && (e.code === 'Space' || e.code === 'Enter')) {
+                e.preventDefault();
+                enterGame();
+                return;
+            }
+            if (e.code === 'Space' && !activeModalOpen && !startScreenOpen && document.activeElement.tagName !== 'TEXTAREA') {
                 e.preventDefault();
                 bellBtn.classList.add('pressed');
                 const rect = bellBtn.getBoundingClientRect();
@@ -416,6 +481,14 @@
         document.getElementById('confirm-no').addEventListener('click', closeConfirmModal);
 
         // Utilidades del header
+        const musicBtn = document.getElementById('btn-music');
+        if (musicBtn) {
+            musicBtn.addEventListener('click', () => {
+                const on = window.AudioSys.toggleMusic();
+                musicBtn.textContent = on ? '🎵 Música: ON' : '🎵 Música: OFF';
+            });
+        }
+
         const muteBtn = document.getElementById('btn-mute');
         muteBtn.addEventListener('click', () => {
             const muted = window.AudioSys.toggleMute();
@@ -502,11 +575,12 @@
                 HS.addCoins(HS.getClickYield(false).value * dt);
             }
 
-            // Fin de Frenesí
+            // Fin de Frenesí y sincronía de música
             if (rt.isFrenzy && Date.now() >= rt.frenzyEndTs) {
                 rt.isFrenzy = false;
                 rt.comboCount = 0;
             }
+            window.AudioSys.setFrenzyMode(rt.isFrenzy);
 
             // Aguja de tuberías
             window.HotelMinigames.updatePipeNeedle(dt);
@@ -514,11 +588,11 @@
             // Escenario Canvas 60fps
             window.HotelStage.render(dt, rt.isFrenzy);
 
-            // Eventos aleatorios narrativos
+            // Eventos aleatorios narrativos (no intrusivos)
             randomEventCooldown -= dt;
-            if (randomEventCooldown <= 0 && st.lifetimeEarnings >= 250) {
-                randomEventCooldown = 65 + Math.random() * 45;
-                openNarrativeEvent();
+            if (randomEventCooldown <= 0 && st.lifetimeEarnings >= 250 && !startScreenOpen) {
+                randomEventCooldown = 60 + Math.random() * 40;
+                queueNarrativeEvent();
             }
 
             // Actualización UI a 10Hz (cero parpadeo de botones)

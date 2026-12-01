@@ -17,7 +17,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Inter', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    font-family: 'Chakra Petch', 'Inter', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -83,12 +83,13 @@ body.crt-enabled::after {
 }
 
 .brand-text h1 {
-    font-size: 1.35rem;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.15rem;
     font-weight: 900;
     color: var(--neon-yellow);
     text-shadow: 2px 2px var(--neon-pink);
-    letter-spacing: 1.5px;
-    line-height: 1.1;
+    letter-spacing: 1px;
+    line-height: 1.2;
 }
 
 .brand-text .subtitle {
@@ -868,3 +869,173 @@ body.crt-enabled::after {
 }
 
 .hidden { display: none !important; }
+
+/* PANTALLA DE BIENVENIDA */
+.start-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(36, 0, 70, 0.94), rgba(5, 0, 14, 0.98));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9800;
+}
+
+.start-card {
+    background: linear-gradient(145deg, #240046, #100022);
+    border: 3px solid var(--neon-yellow);
+    border-radius: 18px;
+    padding: 20px;
+    max-width: 540px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 0 45px rgba(255, 0, 110, 0.45), 0 0 20px rgba(0, 245, 255, 0.25);
+}
+
+.start-banner {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--neon-cyan);
+}
+
+.start-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.5rem;
+    color: var(--neon-yellow);
+    text-shadow: 3px 3px var(--neon-pink);
+    margin-top: 4px;
+}
+
+.start-sub {
+    font-size: 0.85rem;
+    color: var(--neon-cyan);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.start-cta {
+    max-width: 320px;
+    font-size: 0.95rem;
+    padding: 13px 20px;
+    animation: pulseStart 1.1s infinite alternate;
+}
+
+@keyframes pulseStart {
+    from { box-shadow: 0 0 10px rgba(255, 230, 0, 0.45); }
+    to { box-shadow: 0 0 26px rgba(255, 230, 0, 0.95); }
+}
+
+.start-hint {
+    font-size: 0.74rem;
+    color: var(--text-dim);
+}
+
+/* BOTÓN DE EVENTO NO INTRUSIVO */
+.event-alert-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: linear-gradient(135deg, var(--neon-pink), #9e0044);
+    border: 2px solid var(--neon-yellow);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 7px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: 0 0 18px rgba(255, 0, 110, 0.7);
+    animation: pulseStart 0.7s infinite alternate;
+}
+
+/* MEJORAS MINIJUEGOS */
+.slot-payouts {
+    font-size: 0.72rem;
+    color: var(--neon-cyan);
+}
+
+.reel.spinning {
+    animation: reelSpin 0.14s infinite linear;
+    border-color: var(--neon-cyan);
+}
+
+.reel.win {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 18px var(--neon-green);
+    transform: scale(1.06);
+}
+
+@keyframes reelSpin {
+    0% { transform: translateY(-2px); }
+    50% { transform: translateY(2px); }
+    100% { transform: translateY(-2px); }
+}
+
+.raccoon-target.hit {
+    transform: scale(1.3);
+    filter: drop-shadow(0 0 10px var(--neon-yellow));
+}
+
+.pipe-track.hit {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 18px var(--neon-green);
+}
+
+.pipe-track.miss {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 18px var(--neon-pink);
+}
+
+.wheel-container {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 4px 0;
+}
+
+.wheel-pointer {
+    color: var(--neon-yellow);
+    font-size: 1.25rem;
+    line-height: 1;
+    margin-bottom: -6px;
+    z-index: 2;
+    text-shadow: 0 0 8px var(--neon-pink);
+}
+
+#wheel-canvas {
+    border-radius: 50%;
+    border: 3px solid var(--neon-pink);
+    box-shadow: 0 0 20px rgba(255, 0, 110, 0.35);
+    background: #090114;
+}
+
+/* RAMAS DE HABILIDADES */
+.skills-branches {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.skill-branch {
+    background: rgba(9, 1, 20, 0.55);
+    border: 1px solid rgba(157, 78, 221, 0.4);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.skill-branch-title {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
